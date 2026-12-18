@@ -30,6 +30,7 @@ textarea{resize:vertical}input[readonly]{background:#f8fafc;color:#334155}
   <label>Aset yang diadu</label><select id="fmAset"><option value="">Memuat senarai aset...</option></select>
   <input id="fmAsetL" class="hide" maxlength="120" placeholder="Nyatakan aset / lokasi" style="margin-top:8px">
   <label>Aduan</label><textarea id="fmAduan" rows="4" maxlength="1000" placeholder="Terangkan masalah..."></textarea>
+  <label>Jumlah coin / RM yang digunakan <span style="color:var(--mu)">(jika ada)</span></label><input id="fmRm" type="number" inputmode="decimal" min="0" step="any" placeholder="RM 0.00">
   <label>Gambar <span style="color:var(--mu)">(pilihan)</span></label>
   <div class="atb"><label for="fmCam">📷 Kamera</label><label for="fmPic">🖼 Gambar</label></div>
   <input id="fmCam" type="file" accept="image/*" capture="environment" class="hide"><input id="fmPic" type="file" accept="image/*" class="hide">
@@ -65,13 +66,14 @@ $('fmSend').onclick=async()=>{
   if(!/^[0-9+\-\s()]{7,20}$/.test(tel))return toast('No. telefon tidak sah');
   if(!aset)return toast('Sila pilih aset yang diadu');
   if(adu.length<5)return toast('Sila isi butiran aduan');
+  if($('fmRm').value.trim()&&!(Number($('fmRm').value)>=0))return toast('Jumlah RM tidak sah');
   $('fmSend').disabled=true;$('fmSend').textContent='Menghantar...';
-  try{const r=await post({action:'aduan',nama,tel,aset,aduan:adu,pic:pic||'',hp:$('fmHp').value});
+  try{const r=await post({action:'aduan',nama,tel,aset,aduan:adu,rm:$('fmRm').value.trim(),pic:pic||'',hp:$('fmHp').value});
     if(!r.ok)throw new Error(r.error||'Gagal');
     $('fmRef').textContent='#'+r.ref;$('fmCard').classList.add('hide');$('fmDone').classList.remove('hide');window.scrollTo(0,0)}
   catch(e){toast(e.message||'Gagal menghantar')}
   $('fmSend').disabled=false;$('fmSend').textContent='Hantar Aduan';
 };
-$('fmAgain').onclick=()=>{['fmNama','fmTel','fmAduan','fmAsetL'].forEach(i=>$(i).value='');$('fmAset').value='';$('fmAsetL').classList.add('hide');pic=null;rImg();$('fmDone').classList.add('hide');$('fmCard').classList.remove('hide')};
+$('fmAgain').onclick=()=>{['fmNama','fmTel','fmAduan','fmAsetL','fmRm'].forEach(i=>$(i).value='');$('fmAset').value='';$('fmAsetL').classList.add('hide');pic=null;rImg();$('fmDone').classList.add('hide');$('fmCard').classList.remove('hide')};
 </script>
 </body></html>
